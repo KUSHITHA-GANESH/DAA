@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sorting Algorithm Game Lab 🎮</title>
+  <meta name="description" content="Learn sorting algorithms through interactive gameplay — Bubble, Selection, Insertion, Merge & Quick Sort. Challenge mode, time attack, and more." />
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎮</text></svg>" />
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════════════════════
+     LANDING SCREEN
+══════════════════════════════════════════════════════════ -->
+<div id="landing-screen" class="landing-screen">
+  <div class="landing-bg-glow"></div>
+  <div class="landing-logo">🎮</div>
+  <h1 class="landing-title">Sorting Game Lab</h1>
+  <p class="landing-subtitle">
+    Learn sorting algorithms by playing — not just watching.<br>
+    Interactive challenges, real-time feedback, and deep explanations.
+  </p>
+  <div class="landing-features">
+    <div class="landing-feature"><span class="landing-feature-icon">🎥</span><span class="landing-feature-label">Learn Mode</span></div>
+    <div class="landing-feature"><span class="landing-feature-icon">🧠</span><span class="landing-feature-label">Challenge Mode</span></div>
+    <div class="landing-feature"><span class="landing-feature-icon">⚡</span><span class="landing-feature-label">Time Attack</span></div>
+    <div class="landing-feature"><span class="landing-feature-icon">🧩</span><span class="landing-feature-label">Puzzle Mode</span></div>
+    <div class="landing-feature"><span class="landing-feature-icon">🏆</span><span class="landing-feature-label">Leaderboard</span></div>
+  </div>
+  <button class="landing-play-btn" id="btn-enter-app" onclick="enterApp()">
+    🚀 Start Playing
+  </button>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════
+     MAIN APP
+══════════════════════════════════════════════════════════ -->
+<div id="app" class="hidden">
+
+  <!-- HEADER -->
+  <header class="header">
+    <a href="#" class="header-logo" onclick="return false;">
+      <div class="header-logo-icon">🎮</div>
+      <span class="header-logo-text">Sorting Game Lab</span>
+    </a>
+    <nav class="header-nav">
+      <button class="nav-btn active" id="nav-game" onclick="switchView('game')">Game</button>
+      <button class="nav-btn" id="nav-leaderboard" onclick="switchView('leaderboard')">🏆 Leaderboard</button>
+    </nav>
+    <div class="header-score-display">
+      <div class="score-chip" id="header-score-chip">
+        <span>⭐</span> <span id="header-score-val">0</span>
+      </div>
+      <div class="score-chip" id="header-timer-chip" style="display:none;">
+        <span>⏱</span> <span id="header-timer-val">--:--</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- GAME VIEW -->
+  <div id="view-game" class="main-content">
+
+    <!-- ── SIDEBAR ─────────────────────────────── -->
+    <aside class="sidebar">
+
+      <!-- Algorithm Selector -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-icon">🧩</span>
+          <span class="card-title">Algorithm</span>
+        </div>
+        <div class="algo-grid" id="algo-grid">
+          <button class="algo-btn selected" data-algo="bubble"    onclick="selectAlgo('bubble')">Bubble</button>
+          <button class="algo-btn"          data-algo="selection" onclick="selectAlgo('selection')">Selection</button>
+          <button class="algo-btn"          data-algo="insertion" onclick="selectAlgo('insertion')">Insertion</button>
+          <button class="algo-btn"          data-algo="merge"     onclick="selectAlgo('merge')">Merge</button>
+          <button class="algo-btn"          data-algo="quick"     onclick="selectAlgo('quick')">Quick</button>
+        </div>
+      </div>
+
+      <!-- Game Mode Selector -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-icon">🎯</span>
+          <span class="card-title">Game Mode</span>
+        </div>
+        <div class="mode-list" id="mode-list">
+          <button class="mode-btn selected" data-mode="learn" onclick="selectMode('learn')">
+            <span class="mode-btn-emoji">🎥</span>
+            <span class="mode-btn-text">
+              <span class="mode-btn-name">Learn Mode</span>
+              <span class="mode-btn-desc">Watch step-by-step animation</span>
+            </span>
+          </button>
+          <button class="mode-btn" data-mode="challenge" onclick="selectMode('challenge')">
+            <span class="mode-btn-emoji">🧠</span>
+            <span class="mode-btn-text">
+              <span class="mode-btn-name">Challenge Mode</span>
+              <span class="mode-btn-desc">You perform the sorting steps</span>
+            </span>
+          </button>
+          <button class="mode-btn" data-mode="time_attack" onclick="selectMode('time_attack')">
+            <span class="mode-btn-emoji">⚡</span>
+            <span class="mode-btn-text">
+              <span class="mode-btn-name">Time Attack</span>
+              <span class="mode-btn-desc">Race against the clock</span>
+            </span>
+          </button>
+          <button class="mode-btn" data-mode="puzzle" onclick="selectMode('puzzle')">
+            <span class="mode-btn-emoji">🧩</span>
+            <span class="mode-btn-text">
+              <span class="mode-btn-name">Puzzle Mode</span>
+              <span class="mode-btn-desc">Complete a partially-sorted array</span>
+            </span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Configuration -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-icon">⚙️</span>
+          <span class="card-title">Configuration</span>
+        </div>
+        <div class="config-row">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="config-label">Array Size</span>
+            <span class="config-value" id="array-size-val">10</span>
+          </div>
+          <input type="range" id="array-size-slider" min="4" max="30" value="10"
+                 oninput="updateArraySize(this.value)" />
+        </div>
+        <div class="config-row" id="speed-config-row">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="config-label">Auto-play Speed</span>
+            <span class="config-value" id="speed-config-val">1.0×</span>
+          </div>
+          <input type="range" id="speed-config-slider" min="1" max="10" value="4" step="1"
+                 oninput="updateSpeedConfig(this.value)" />
+        </div>
+        <button class="btn-start" id="btn-start-game" onclick="startGame()">
+          🚀 Start Game
+        </button>
+      </div>
+
+        <!-- Voice Configuration -->
+      <div class="card">
+        <div class="card-header">
+          <span class="card-icon">🔊</span>
+          <span class="card-title">Voice Tutor</span>
+        </div>
+        <div class="config-row" style="flex-direction:row; justify-content:space-between; align-items:center;">
+          <span class="config-label">Enable Voice</span>
+          <label class="switch">
+            <input type="checkbox" id="voice-enable" onchange="toggleVoice(this.checked)">
+            <span class="slider round"></span>
+          </label>
+        </div>
+        <div class="config-row">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="config-label">Voice Speed</span>
+            <span class="config-value" id="voice-speed-val">1.0×</span>
+          </div>
+          <input type="range" id="voice-speed-slider" min="0.5" max="2" value="1.0" step="0.1" oninput="updateVoiceSpeed(this.value)" />
+        </div>
+        <div class="config-row">
+          <span class="config-label" style="margin-bottom:6px;">Select Voice</span>
+          <select id="voice-select" class="dropdown-select" onchange="changeVoice(this.value)">
+            <option>Loading voices...</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Algorithm Info Panel -->
+      <div class="card" id="algo-info-card">
+        <div class="card-header">
+          <span class="card-icon">📊</span>
+          <span class="card-title">Algorithm Info</span>
+        </div>
+        <div class="info-grid">
+          <div class="info-chip">
+            <div class="info-chip-label">Best Case</div>
+            <div class="info-chip-value" id="info-best">O(n)</div>
+          </div>
+          <div class="info-chip">
+            <div class="info-chip-label">Worst Case</div>
+            <div class="info-chip-value" id="info-worst">O(n²)</div>
+          </div>
+          <div class="info-chip">
+            <div class="info-chip-label">Average</div>
+            <div class="info-chip-value" id="info-avg">O(n²)</div>
+          </div>
+          <div class="info-chip">
+            <div class="info-chip-label">Space</div>
+            <div class="info-chip-value" id="info-space">O(1)</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;margin-bottom:10px;">
+          <div class="info-chip" style="flex:1">
+            <div class="info-chip-label">Stable</div>
+            <div class="info-chip-value" id="info-stable">Yes</div>
+          </div>
+          <div class="info-chip" style="flex:2">
+            <div class="info-chip-label">Key Concept</div>
+            <div class="info-chip-value" id="info-concept" style="font-family:inherit;font-size:11px;">Adjacent swap</div>
+          </div>
+        </div>
+        <p class="info-description" id="info-description">
+          Bubble Sort repeatedly compares adjacent elements and swaps them if they are in the wrong order. The largest elements "bubble up" to the end.
+        </p>
+        <p id="info-funfact" style="font-size:11px;color:var(--accent-light);margin-top:8px;font-style:italic;"></p>
+      </div>
+
+    </aside>
+
+    <!-- ── RIGHT PANEL ─────────────────────────── -->
+    <div class="right-panel">
+
+      <!-- HUD Bar -->
+      <div class="hud-bar" id="hud-bar">
+        <div class="hud-item">
+          <span class="hud-label">Score</span>
+          <span class="hud-value score" id="hud-score">0</span>
+        </div>
+        <div class="hud-divider"></div>
+        <div class="hud-item" id="hud-timer-wrap" style="display:none;">
+          <span class="hud-label">Time</span>
+          <span class="hud-value timer" id="hud-timer">--:--</span>
+        </div>
+        <div class="hud-divider" id="hud-timer-divider" style="display:none;"></div>
+        <div class="hud-item">
+          <span class="hud-label">Step</span>
+          <span class="hud-value step" id="hud-step">0 / 0</span>
+        </div>
+        <div class="hud-divider"></div>
+        <div class="hud-item">
+          <span class="hud-label">✅ Correct</span>
+          <span class="hud-value correct" id="hud-correct">0</span>
+        </div>
+        <div class="hud-item">
+          <span class="hud-label">❌ Wrong</span>
+          <span class="hud-value wrong" id="hud-wrong">0</span>
+        </div>
+        <div class="hud-spacer"></div>
+        <div class="hud-progress-wrap">
+          <div class="hud-progress-label">
+            <span>Progress</span><span id="hud-progress-pct">0%</span>
+          </div>
+          <div class="progress-bar-outer">
+            <div class="progress-bar-inner" id="hud-progress-bar" style="width:0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Visualizer -->
+      <div class="visualizer-card" id="visualizer-card">
+        <div class="bars-container" id="bars-container">
+          <!-- Bars rendered by JS -->
+          <div style="color:var(--text-muted);font-size:14px;align-self:center;">
+            Configure and start a game to see the visualization
+          </div>
+        </div>
+        <div class="bar-legend">
+          <div class="legend-item"><div class="legend-dot default"></div>Default</div>
+          <div class="legend-item"><div class="legend-dot compare"></div>Comparing</div>
+          <div class="legend-item"><div class="legend-dot swap"></div>Swapping</div>
+          <div class="legend-item"><div class="legend-dot sorted"></div>Sorted</div>
+          <div class="legend-item"><div class="legend-dot pivot"></div>Pivot / Special</div>
+        </div>
+      </div>
+
+      <!-- Step Scrubber (Learn Mode only) -->
+      <div class="step-scrubber" id="step-scrubber-wrap" style="display:none;">
+        <label>Step</label>
+        <input type="range" id="step-scrubber" min="0" max="100" value="0"
+               oninput="scrubToStep(this.value)" />
+        <span class="step-counter" id="step-counter-label">0 / 0</span>
+      </div>
+
+      <!-- Controls -->
+      <div class="control-bar" id="control-bar">
+        <button class="ctrl-btn" id="btn-prev" onclick="prevStep()" disabled>⏮ Prev</button>
+        <button class="ctrl-btn primary" id="btn-play-pause" onclick="togglePlayPause()" disabled>▶ Play</button>
+        <button class="ctrl-btn" id="btn-next" onclick="nextStep()" disabled>Next ⏭</button>
+        <div style="flex:1"></div>
+        <div class="speed-wrap">
+          <label>Speed</label>
+          <input type="range" id="speed-slider" min="1" max="10" value="4" step="1"
+                 oninput="changeSpeed(this.value)" />
+          <span class="speed-val" id="speed-label">1.0×</span>
+        </div>
+        <button class="ctrl-btn danger" id="btn-reset" onclick="resetGame()" disabled>↺ Reset</button>
+      </div>
+
+      <!-- Challenge / Puzzle / Time Attack Action Panel -->
+      <div class="challenge-panel" id="challenge-panel" style="display:none;">
+        <div class="card-header" style="margin-bottom:12px;">
+          <span class="card-icon">🧠</span>
+          <span class="card-title">Your Actions</span>
+        </div>
+        <div class="challenge-instructions" id="challenge-instructions">
+          Click two bars to select them, then choose your action.
+        </div>
+        <div class="selected-info" id="selected-info">
+          Selected: none
+        </div>
+        <div class="challenge-actions" style="margin-top:12px;">
+          <button class="action-btn compare-btn" id="btn-compare" onclick="submitCompare()" disabled>
+            🔍 Compare
+          </button>
+          <button class="action-btn swap-btn" id="btn-swap" onclick="submitSwap()" disabled>
+            🔄 Swap
+          </button>
+          <button class="action-btn hint-btn" id="btn-hint" onclick="useHint()">
+            💡 Hint (−3pts)
+          </button>
+        </div>
+      </div>
+
+      <!-- Explanation Panel -->
+      <div class="explanation-panel" id="explanation-panel">
+        <div id="explanation-badge" class="explanation-type-badge type-badge-default">
+          🎮 Ready
+        </div>
+        <div class="explanation-text" id="explanation-text">
+          Select an algorithm and game mode, then press <strong>Start Game</strong> to begin your sorting adventure!
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- LEADERBOARD VIEW -->
+  <div id="view-leaderboard" class="hidden" style="max-width:700px;margin:40px auto;padding:0 24px;">
+    <div class="card">
+      <div class="card-header">
+        <span class="card-icon">🏆</span>
+        <span class="card-title">Leaderboard — Top Scores</span>
+      </div>
+      <div id="leaderboard-list">
+        <p style="color:var(--text-muted);text-align:center;padding:30px;font-size:14px;">
+          No scores yet. Play a game to appear here!
+        </p>
+      </div>
+    </div>
+  </div>
+
+</div><!-- /app -->
+
+<!-- ══════════════════════════════════════════════════════════
+     COMPLETION MODAL
+══════════════════════════════════════════════════════════ -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModal(event)">
+  <div class="modal" id="modal">
+    <div class="modal-emoji" id="modal-emoji">🎉</div>
+    <div class="modal-title" id="modal-title">Algorithm Complete!</div>
+    <div class="modal-subtitle" id="modal-subtitle">Outstanding performance!</div>
+    <div class="modal-score-display" id="modal-score">0</div>
+    <div class="modal-stats" id="modal-stats">
+      <div class="modal-stat"><div class="modal-stat-value" id="modal-accuracy">100%</div><div class="modal-stat-label">Accuracy</div></div>
+      <div class="modal-stat"><div class="modal-stat-value" id="modal-time">0s</div><div class="modal-stat-label">Time</div></div>
+      <div class="modal-stat"><div class="modal-stat-value" id="modal-correct">0</div><div class="modal-stat-label">Correct</div></div>
+    </div>
+    <div class="bonus-list" id="bonus-list"></div>
+    <div class="modal-actions">
+      <button class="modal-btn" onclick="closeModal()">🎮 Keep Playing</button>
+      <button class="modal-btn primary" onclick="restartGame()">🔄 Play Again</button>
+    </div>
+  </div>
+</div>
+
+<!-- FEEDBACK TOAST -->
+<div class="feedback-toast" id="feedback-toast"></div>
+
+<script src="voice/speech.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
